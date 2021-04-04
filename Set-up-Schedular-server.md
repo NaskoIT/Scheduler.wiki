@@ -2,7 +2,7 @@
 * [Nginx](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#nginx)
 * [Gunicorn](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#gunicorn)
 * [PostgreSQL](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#postgresql)
-* [Django](https://www.djangoproject.com/)
+* [Django](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#django)
 
 
 ## Nginx 
