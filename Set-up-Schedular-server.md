@@ -90,7 +90,7 @@ WantedBy=sockets.target
 For database we will use [PostgreSQL 11](https://www.postgresql.org/docs/11/index.html), it is well-known that PostgreSQL is one of the best relational databases for handling concurrency transactions with ease. Here we will show major configuration for PG:
 ```
 CREATE DATABASE schedular;
-CREATE USER schedular WITH PASSWORD 'password';
+CREATE USER schedular WITH PASSWORD '*********';
 
 
 ALTER ROLE schedular SET client_encoding TO 'utf8';
@@ -98,6 +98,23 @@ ALTER ROLE schedular SET default_transaction_isolation TO 'read committed';
 
 GRANT ALL PRIVILEGES ON DATABASE schedular TO schedular;
 ```
-The most important configuration  is the transaction isolation which is `read committed` (default state). In simple words this isolates the data before the BEGIN clause.
+The most important configuration  is the transaction isolation which is `read committed` (default state). In simple words this configuration isolates the data before the BEGIN clause from that in current transactions.
 
-##
+## Django
+The last component of the Scheular backend stack is the web framework [Django](https://www.djangoproject.com/). It provides high speed, good level of security and ability to scale up easy. Let's see the most important parts of our configuration.<br></br>
+In `settings.py`
+```
+ALLOWED_HOSTS = ['schedular.com', 'localhost', '127.0.0.1']
+...
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'NAME': 'schedular',
+        'USER': 'schedular',
+        'PASSWORD': '************',
+        'HOST': 'localhost',
+        'PORT': '5432',
+    }
+}
+```
+The configuration above describes CORS and settings to connect to the database.
