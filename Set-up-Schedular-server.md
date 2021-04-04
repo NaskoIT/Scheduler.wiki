@@ -72,7 +72,7 @@ ExecStart=/home/schedular/schedular/schedular/bin/gunicorn \
 [Install]
 WantedBy=multi-user.target
 ```
-The above systemd service calls Gunicorn on each request coming from the socket.
+The above systemd service calls Gunicorn on each request coming from the socket.<br></br>
 Systemd socket definition:
 ```
 [Unit]
