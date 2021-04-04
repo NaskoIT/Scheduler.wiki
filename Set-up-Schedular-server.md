@@ -51,3 +51,36 @@ server {
 ```
 
 ## Gunicorn
+For Web Server Gateway Interface (WSGI) we choose Gunicorn, becasue of it is ease of use with the Django framework. Here the idea of WSGI is to achieve stable communication between the web server (Nginx) and the web framework (Django). In simple words we use Gunicron to boost the performance of the whole process.
+
+```
+[Unit]
+Description=gunicorn daemon
+Requires=gunicorn.socket
+After=network.target
+
+[Service]
+User=schedular
+Group=www-data
+WorkingDirectory=/home/schedular/schedular
+ExecStart=/home/schedular/schedular/schedular/bin/gunicorn \
+          --access-logfile - \
+          --workers 2 \
+          --bind unix:/run/gunicorn.sock \
+          schedular.wsgi:application
+
+[Install]
+WantedBy=multi-user.target
+```
+The above systemd service calls Gunicorn on each request coming from the socket.
+Systemd socket definition:
+```
+[Unit]
+Description=gunicorn socket
+
+[Socket]
+ListenStream=/run/gunicorn.sock
+
+[Install]
+WantedBy=sockets.target
+```
