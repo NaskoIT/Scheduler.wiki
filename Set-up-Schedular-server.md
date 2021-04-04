@@ -1,6 +1,6 @@
 ## Whick backend technologies does _Scheduler_ use ?
 * [Nginx](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#nginx)
-* [Gunicorn](https://gunicorn.org/)
+* [Gunicorn](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#gunicorn)
 * [Django](https://www.djangoproject.com/)
 * [PostgreSQL](https://www.postgresql.org/)
 
