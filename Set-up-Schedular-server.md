@@ -1,11 +1,12 @@
 ## Whick backend technologies does _Scheduler_ use ?
 * [Nginx](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#nginx)
 * [Gunicorn](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#gunicorn)
-* [Django](https://www.djangoproject.com/)
 * [PostgreSQL](https://www.postgresql.org/)
+* [Django](https://www.djangoproject.com/)
+
 
 ## Nginx 
-The web server that we at Scheduler team trust is Nginx. Let's dig in the configuration.
+The web server that we at Scheduler team trust is [Nginx](https://www.nginx.com/). Let's dig in the configuration.
 
 > `/etc/nginx/site-enabled`
 
@@ -51,7 +52,7 @@ server {
 ```
 
 ## Gunicorn
-For Web Server Gateway Interface (WSGI) we choose Gunicorn, becasue of it is ease of use with the Django framework. Here the idea of WSGI is to achieve stable communication between the web server (Nginx) and the web framework (Django). In simple words we use Gunicron to boost the performance of the whole process.
+For Web Server Gateway Interface (WSGI) we choose [Gunicorn](https://gunicorn.org/), becasue of it is ease of use with the Django framework. Here the idea of WSGI is to achieve stable communication between the web server (Nginx) and the web framework (Django). In simple words we use Gunicron to boost the performance of the whole process.
 
 ```
 [Unit]
@@ -84,4 +85,19 @@ ListenStream=/run/gunicorn.sock
 [Install]
 WantedBy=sockets.target
 ```
-<span style="color:orange;">Word up</span>
+
+## PostgreSQL
+For database we will use [PostgreSQL 11](https://www.postgresql.org/docs/11/index.html), it is well-known that PostgreSQL is one of the best relational databases for handling concurrency transactions with ease. Here we will show major configuration for PG:
+```
+CREATE DATABASE schedular;
+CREATE USER schedular WITH PASSWORD 'password';
+
+
+ALTER ROLE schedular SET client_encoding TO 'utf8';
+ALTER ROLE schedular SET default_transaction_isolation TO 'read committed';
+
+GRANT ALL PRIVILEGES ON DATABASE schedular TO schedular;
+```
+The most important configuration  is the transaction isolation which is `read committed` (default state). In simple words this isolates the data before the BEGIN clause.
+
+##
