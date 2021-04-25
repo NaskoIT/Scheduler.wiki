@@ -1,8 +1,8 @@
 ## Whick backend technologies does _Scheduler_ use ?
-* [Nginx](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#nginx)
-* [Gunicorn](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#gunicorn)
-* [PostgreSQL](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#postgresql)
-* [Django](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Schedular-server#django)
+* [Nginx](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Scheduler-server#nginx)
+* [Gunicorn](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Scheduler-server#gunicorn)
+* [PostgreSQL](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Scheduler-server#postgresql)
+* [Django](https://github.com/NaskoVasilev/Scheduler/wiki/Set-up-Scheduler-server#django)
 
 
 ## Nginx 
@@ -18,7 +18,7 @@ server {
     include snippets/self-signed.conf;
     include snippets/ssl-params.conf;
 
-    server_name schedular.com;
+    server_name scheduler.com;
 
     location = /favicon.ico { access_log off; log_not_found off; }
     location /static/ {
@@ -34,18 +34,18 @@ server {
 
 This is the server block that listens on port 443 (HTTPS). The most important settings from this configuration block:
 1. Self-Signed SSL protocol - the keys and additional parameters are located in the snippets directory and later included. in the configuration
-2. Server Name - used to determine which server block to use. In this case for the traffic to _schedular.com_ the above configuration is used
+2. Server Name - used to determine which server block to use. In this case for the traffic to _scheduler.com_ the above configuration is used
 3. `location = /favicon.ico` - this location is responsible for all URI that end with **favicon.ico**
 4. `location /static/` - servers the static content of the website
 5. `location /` - Proxy Passes all other content to gunicorn socket
 
-The following server block listens on port 80 (HTTP) for traffic to _schedular.com_ and redirects it to HTTPS port 443.
+The following server block listens on port 80 (HTTP) for traffic to _scheduler.com_ and redirects it to HTTPS port 443.
 ```
 server {
     listen 80;
     listen [::]:80;
 
-    server_name schedular.com;
+    server_name scheduler.com;
 
     return 301 https://$server_name$request_uri;
 }
@@ -61,14 +61,14 @@ Requires=gunicorn.socket
 After=network.target
 
 [Service]
-User=schedular
+User=scheduler
 Group=www-data
-WorkingDirectory=/home/schedular/schedular
-ExecStart=/home/schedular/schedular/schedular/bin/gunicorn \
+WorkingDirectory=/home/scheduler/scheduler
+ExecStart=/home/scheduler/scheduler/scheduler/bin/gunicorn \
           --access-logfile - \
           --workers 2 \
           --bind unix:/run/gunicorn.sock \
-          schedular.wsgi:application
+          scheduler.wsgi:application
 
 [Install]
 WantedBy=multi-user.target
@@ -89,14 +89,14 @@ WantedBy=sockets.target
 ## PostgreSQL
 For database we will use [PostgreSQL 11](https://www.postgresql.org/docs/11/index.html), it is well-known that PostgreSQL is one of the best relational databases for handling concurrency transactions with ease. Here we will show major configuration for PG:
 ```
-CREATE DATABASE schedular;
-CREATE USER schedular WITH PASSWORD '*********';
+CREATE DATABASE scheduler;
+CREATE USER scheduler WITH PASSWORD '*********';
 
 
-ALTER ROLE schedular SET client_encoding TO 'utf8';
-ALTER ROLE schedular SET default_transaction_isolation TO 'read committed';
+ALTER ROLE scheduler SET client_encoding TO 'utf8';
+ALTER ROLE scheduler SET default_transaction_isolation TO 'read committed';
 
-GRANT ALL PRIVILEGES ON DATABASE schedular TO schedular;
+GRANT ALL PRIVILEGES ON DATABASE scheduler TO scheduler;
 ```
 The most important configuration  is the transaction isolation which is `read committed` (default state). In simple words this configuration isolates the data before the BEGIN clause from that in current transactions.
 
@@ -104,13 +104,13 @@ The most important configuration  is the transaction isolation which is `read co
 The last component of the Scheular backend stack is the web framework [Django](https://www.djangoproject.com/). It provides high speed, good level of security and ability to scale up easy. Let's see the most important parts of our configuration.<br></br>
 In `settings.py`
 ```
-ALLOWED_HOSTS = ['schedular.com', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['scheduler.com', 'localhost', '127.0.0.1']
 ...
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': 'schedular',
-        'USER': 'schedular',
+        'NAME': 'scheduler',
+        'USER': 'scheduler',
         'PASSWORD': '************',
         'HOST': 'localhost',
         'PORT': '5432',
